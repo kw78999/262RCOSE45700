@@ -102,6 +102,9 @@ python bench/plots/throughput.py bench/runs/<tp_RUN>
 # 첫 호출+웜업 10회는 프로파일 밖, 프로파일 켜고 5회만 캡처
 /root/venv/bin/python bench/profile_bert.py
 
+# PE 수 변경 (런 전체에 한 PE; 조건 폴더명은 <mode>_b<batch>_pe<pe>)
+/root/venv/bin/python bench/profile_bert.py --pe 4 --conds compile_b1
+
 # trace 요약: forward당 NPU 연산 수 / NPU 실행 합 / 연산 간 공백(호스트 비용)과 비율
 python3 bench/profile_summary.py bench/profiles/<TS> [--plot]
 ```
