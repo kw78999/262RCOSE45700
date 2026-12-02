@@ -61,9 +61,10 @@ def load_vit_legacy(run, trim=TRIM_REPEATS):
         if key in best and best[key][0] >= attempt:
             continue
         t = d['timings']
+        first = next(x['elapsed_ms'] for x in t if x['phase'] == 'first')
         best[key] = (attempt, dict(
             case_id=rj.parent.name, model='vit_legacy_1118', mode=mode, batch=b, pe=pe,
-            trial=trial, status='ok', first_call_ms=d['first_call_ms'],
+            trial=trial, status='ok', first_call_ms=first,
             warmup=[x['elapsed_ms'] for x in t if x['phase'] == 'warmup'],
             repeat=[x['elapsed_ms'] for x in t if x['phase'] == 'repeat'][:trim]))
     return [v for _, v in sorted(best.values(), key=lambda x: x[1]['case_id'])]
