@@ -67,6 +67,30 @@ python3 bench/analyze.py --vit-legacy \
 python bench/plots/box.py --vit-legacy <위 경로> --out <OUT>   # 나머지 플롯도 동일
 ```
 
+## 묶기(지연 시간) vs 나누기(처리량) 실험
+
+- **묶기 (지연 시간)**: `runner.py`/`worker.py`. PE를 fusion으로 묶어 **인스턴스 1개**의
+  호출 지연을 잰다. 조건당 프로세스 1개, 대표값은 trial 중앙값의 중앙값.
+- **나누기 (처리량)**: `throughput.py`/`throughput_worker.py`. 같은 PE 4개를
+  {4x1 / 2x2 / 1x4} = fusion × 인스턴스로 나눠 **동시에** 돌리고, 같은 총 문장 수를
+  처리하는 처리량을 잰다. 인스턴스마다 별도 프로세스·장치(furiosa:0..n-1)·새 캐시,
+  첫 호출→웜업 10회 후 ready/go 배리어로 **반복 500회를 동시에 시작**,
+  처리량 = 총 문장 수 ÷ (가장 이른 시작~가장 늦은 종료, CLOCK_MONOTONIC).
+  3 trial, 대표값은 trial 처리량의 중앙값. 원시값은 cases/<케이스>/inst{i}.json.
+  (기존 BERT/vitstyle `bert_pe_throughput.py`(200회×1회 실행, compile만)를 통일 기준으로 대체)
+
+```bash
+# 처리량 본 측정 (총 16·64 × 4x1/2x2/1x4 × eager/compile × 3 trial)
+/root/venv/bin/python bench/throughput.py --model bert
+
+# 계획만 확인 (NPU 미사용)
+/root/venv/bin/python bench/throughput.py --model bert --dry-run
+
+# 요약 + 그래프
+python3 bench/throughput_analyze.py bench/runs/<tp_RUN>
+python bench/plots/throughput.py bench/runs/<tp_RUN>
+```
+
 ## 프로파일링 (성능 수치와 분리)
 
 `FURIOSA_TORCH_PROFILE=trace` + `furiosa.torch.profiler.Profiler`는 오버헤드가 있어
