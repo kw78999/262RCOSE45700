@@ -20,7 +20,10 @@ def prepare(batch, cfg):
     tok, model = bert_model.load_model()
     if any(p.dtype != torch.bfloat16 for p in model.parameters()):
         raise RuntimeError('All parameters must be BF16')
-    idx = bert_model.sentence_indices('performance', batch)
+    # sentence_offset: throughput instances cover global positions offset..offset+B-1
+    # cyclically over the 16 sentences (same rule as bert_pe_throughput.py:88)
+    offset = int(cfg.get('sentence_offset', 0))
+    idx = [(offset + i) % len(bert_model.SENTENCES) for i in range(batch)]
     sents = [bert_model.SENTENCES[i] for i in idx]
     inp = bert_model.encode(tok, sents, posid_int32=posid)
     keys = ['input_ids', 'token_type_ids', 'attention_mask'] + (['position_ids'] if posid else [])
