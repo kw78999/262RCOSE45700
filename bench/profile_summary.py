@@ -2,8 +2,11 @@
 
 Input traces are Chrome trace JSON (as written by furiosa.torch.profiler.Profiler;
 openable in https://ui.perfetto.dev or chrome://tracing). NPU execution shows up as
-complete events ('ph'=='X') named 'npu<i>pe<j>::Task::<RecordFunction label>', so a
-profiled call wrapped in RecordFunction('repeat_<i>') can be grouped by its label.
+complete events ('ph'=='X') named 'npu<i>pe<j>::Task::<label>' (fusion>1 rows use a
+PE range, e.g. npu0pe0-3). The label is the RecordFunction name for compile but the
+aten op name for eager, so forwards are reconstructed from the host-side
+RecordFunction windows ('repeat_<i>' X events): each window collects the NPU tasks
+whose midpoint falls inside it. Falls back to label grouping if no windows exist.
 
 Per forward (averaged over the captured repeats of one trace):
   npu_ops    : number of NPU Task events
@@ -31,7 +34,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from common import write_csv  # noqa: E402
 
-NPU_TASK = re.compile(r'^npu\d+pe\d+::Task::(.+)$')
+# fusion 1: 'npu0pe0::Task::...'; fusion 2/4 use a PE range row: 'npu0pe0-3::Task::...'
+NPU_TASK = re.compile(r'^npu\d+pe[\d-]+::Task::(.+)$')
 
 
 def union_ms(intervals):
@@ -50,27 +54,41 @@ def union_ms(intervals):
     return total / 1000.0          # trace ts/dur are microseconds
 
 
+WINDOW = re.compile(r'^repeat_\d+$')
+
+
+def _row(label, iv, host_ms):
+    span = (max(e for _, e in iv) - min(s for s, _ in iv)) / 1000.0
+    busy = union_ms(iv)
+    return dict(label=label, npu_ops=len(iv), npu_busy_ms=busy, span_ms=span,
+                gap_ms=span - busy, host_ms=host_ms)
+
+
 def summarize_trace(path):
     raw = json.loads(Path(path).read_text())
     events = raw['traceEvents'] if isinstance(raw, dict) else raw
-    npu, host = {}, {}
+    tasks, windows = [], []
     for e in events:
         if e.get('ph') != 'X' or e.get('dur') is None:
             continue
-        m = NPU_TASK.match(e.get('name', ''))
-        if m:
-            npu.setdefault(m.group(1), []).append((e['ts'], e['ts'] + e['dur']))
-        elif '::' not in e['name']:
-            host.setdefault(e['name'], []).append(e['dur'] / 1000.0)
-    rows = []
-    for label, iv in sorted(npu.items()):
-        span = (max(e for _, e in iv) - min(s for s, _ in iv)) / 1000.0
-        busy = union_ms(iv)
-        host_ms = sum(host.get(label, [])) or None
-        rows.append(dict(label=label, npu_ops=len(iv), npu_busy_ms=busy, span_ms=span,
-                         gap_ms=span - busy, host_ms=host_ms))
-    if not rows:
+        if NPU_TASK.match(e.get('name', '')):
+            tasks.append((e['ts'], e['ts'] + e['dur']))
+        elif WINDOW.match(e['name']):
+            windows.append((e['name'], e['ts'], e['ts'] + e['dur']))
+    if not tasks:
         raise RuntimeError(f'no npu*::Task:: events in {path}')
+    rows = []
+    for name, s, e in sorted(windows, key=lambda w: w[1]):
+        iv = [t for t in tasks if s <= (t[0] + t[1]) / 2 <= e]
+        if iv:
+            rows.append(_row(name, iv, (e - s) / 1000.0))
+    if not rows:   # no RecordFunction windows: group by task label (old behaviour)
+        npu = {}
+        for e in events:
+            m = e.get('ph') == 'X' and e.get('dur') is not None and NPU_TASK.match(e.get('name', ''))
+            if m:
+                npu.setdefault(m.group(1), []).append((e['ts'], e['ts'] + e['dur']))
+        rows = [_row(label, iv, None) for label, iv in sorted(npu.items())]
     return rows
 
 
