@@ -67,6 +67,24 @@ python3 bench/analyze.py --vit-legacy \
 python bench/plots/box.py --vit-legacy <위 경로> --out <OUT>   # 나머지 플롯도 동일
 ```
 
+## 프로파일링 (성능 수치와 분리)
+
+`FURIOSA_TORCH_PROFILE=trace` + `furiosa.torch.profiler.Profiler`는 오버헤드가 있어
+(ViT 11-24 대조 실험에서 eager 약 1.43배), **프로파일링 수치는 성능 수치로 쓰지 않는다.**
+프로파일 런은 `bench/profiles/`에, 성능 런은 `bench/runs/`에 분리 저장된다.
+
+```bash
+# 측정이 돌고 있지 않을 때만. PE1 × b1/b64 × eager/compile, 조건당 새 프로세스·새 캐시,
+# 첫 호출+웜업 10회는 프로파일 밖, 프로파일 켜고 5회만 캡처
+/root/venv/bin/python bench/profile_bert.py
+
+# trace 요약: forward당 NPU 연산 수 / NPU 실행 합 / 연산 간 공백(호스트 비용)과 비율
+python3 bench/profile_summary.py bench/profiles/<TS> [--plot]
+```
+
+trace는 Chrome trace JSON이라 변환 없이 https://ui.perfetto.dev 나 chrome://tracing에서
+바로 열 수 있다. NPU 실행은 `npu<i>pe<j>::Task::<라벨>` 이벤트로 기록된다.
+
 ## 결과 구조
 
 ```
