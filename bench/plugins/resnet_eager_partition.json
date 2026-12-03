@@ -1,0 +1,97 @@
+{
+  "sdk": "furiosa-torch 2026.4.0 (rev 5800e2ba24)",
+  "rule": "Eager only. Smallest module containing each op that failed the compile-only op probe at (PE, batch); slice = largest size at which every op of those modules compiled in the probe or the whole model ran on the NPU. Unlisted (PE, batch): no slicing.",
+  "plans": {
+    "pe2_b4": {
+      "chunk": 2,
+      "modules": [
+        "layer3.1.conv1",
+        "layer3.2.conv1",
+        "layer3.3.conv1",
+        "layer3.4.conv1",
+        "layer3.5.conv1"
+      ],
+      "source": "Resnet/Phase_2/results/eager-op-probe-fusion2-small/probe.csv (b4: 1 failing op; the same conv compiled at b2)",
+      "failures": [
+        {
+          "op": "aten::conv2d",
+          "args": "[[\"(4, 1024, 14, 14):bfloat16:(200704, 196, 14, 1)\", \"(256, 1024, 1, 1):bfloat16:(1024, 1, 1, 1)\", \"(256,):bfloat16:(1,)\"], {}]",
+          "reason": "insufficient sequencer entries: required 9",
+          "modules": [
+            "layer3.1.conv1",
+            "layer3.2.conv1",
+            "layer3.3.conv1",
+            "layer3.4.conv1",
+            "layer3.5.conv1"
+          ]
+        }
+      ]
+    },
+    "pe1_b4": {
+      "chunk": 1,
+      "modules": [
+        "layer3.1.conv1",
+        "layer3.1.conv2",
+        "layer3.2.conv1",
+        "layer3.2.conv2",
+        "layer3.3.conv1",
+        "layer3.3.conv2",
+        "layer3.4.conv1",
+        "layer3.4.conv2",
+        "layer3.5.conv1",
+        "layer3.5.conv2",
+        "layer4.0.conv1",
+        "layer4.0.conv2.parts.0",
+        "layer4.0.conv2.parts.1",
+        "layer4.0.conv2.parts.2",
+        "layer4.0.conv2.parts.3"
+      ],
+      "source": "Resnet/Phase_2/results/eager-op-probe-fusion1-b4/probe.csv (b4: 4 failing ops; slice 1 = whole model ran at b1)",
+      "failures": [
+        {
+          "op": "aten::conv2d",
+          "args": "[[\"(4, 1024, 14, 14):bfloat16:(200704, 196, 14, 1)\", \"(256, 1024, 1, 1):bfloat16:(1024, 1, 1, 1)\", \"(256,):bfloat16:(1,)\"], {}]",
+          "reason": "insufficient sequencer entries: required 9",
+          "modules": [
+            "layer3.1.conv1",
+            "layer3.2.conv1",
+            "layer3.3.conv1",
+            "layer3.4.conv1",
+            "layer3.5.conv1"
+          ]
+        },
+        {
+          "op": "aten::conv2d",
+          "args": "[[\"(4, 256, 14, 14):bfloat16:(50176, 196, 14, 1)\", \"(256, 256, 3, 3):bfloat16:(2304, 9, 3, 1)\", \"(256,):bfloat16:(1,)\", [\"1\", \"1\"], [\"1\", \"1\"]], {}]",
+          "reason": "insufficient sequencer entries: required 9",
+          "modules": [
+            "layer3.1.conv2",
+            "layer3.2.conv2",
+            "layer3.3.conv2",
+            "layer3.4.conv2",
+            "layer3.5.conv2"
+          ]
+        },
+        {
+          "op": "aten::conv2d",
+          "args": "[[\"(4, 1024, 14, 14):bfloat16:(200704, 196, 14, 1)\", \"(512, 1024, 1, 1):bfloat16:(1024, 1, 1, 1)\", \"(512,):bfloat16:(1,)\"], {}]",
+          "reason": "insufficient sequencer entries: required 9",
+          "modules": [
+            "layer4.0.conv1"
+          ]
+        },
+        {
+          "op": "aten::conv2d",
+          "args": "[[\"(4, 512, 14, 14):bfloat16:(100352, 196, 14, 1)\", \"(128, 512, 3, 3):bfloat16:(4608, 9, 3, 1)\", \"(128,):bfloat16:(1,)\", [\"2\", \"2\"], [\"1\", \"1\"]], {}]",
+          "reason": "insufficient sequencer entries: required 9",
+          "modules": [
+            "layer4.0.conv2.parts.0",
+            "layer4.0.conv2.parts.1",
+            "layer4.0.conv2.parts.2",
+            "layer4.0.conv2.parts.3"
+          ]
+        }
+      ]
+    }
+  }
+}
