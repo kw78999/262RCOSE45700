@@ -1,0 +1,22 @@
+{
+  "model": "vit",
+  "pes": [
+    1,
+    2,
+    4
+  ],
+  "batches": [
+    1,
+    4
+  ],
+  "modes": [
+    "eager",
+    "compile"
+  ],
+  "trials": 1,
+  "first_calls": 1,
+  "warmup": 10,
+  "profiled_calls": 5,
+  "profile_level": "trace",
+  "performance_number": false
+}
