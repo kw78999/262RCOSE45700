@@ -1,0 +1,55 @@
+{
+  "kind": "file_inventory_not_worker_run_manifest",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 961,
+      "sha256": "413508568afd1a10409d474b1ecc8312bbe46217ee90120c4faccabded116f45"
+    },
+    {
+      "path": "comparison_summary.csv",
+      "bytes": 7916,
+      "sha256": "c7f90cde263d43314b62301c5801fa98943b19ecda95487df8046cc9461b55a8"
+    },
+    {
+      "path": "comparison_summary.json",
+      "bytes": 17646,
+      "sha256": "f7d8f68abc178043c6bc935fa82cc366a78ac3a80f6ccf88f9ece2dc79affb92"
+    },
+    {
+      "path": "compile_b4_pe2/result.json",
+      "bytes": 4243,
+      "sha256": "fb5d712673f0348ba3c9ae90a20513aa1d32e246225501666367a94d88ca852e"
+    },
+    {
+      "path": "config.json",
+      "bytes": 268,
+      "sha256": "29487e1c80bcd90bc19194f0df99ed941720b970d4ea3976de3f7a9d102926bb"
+    },
+    {
+      "path": "data_availability.json",
+      "bytes": 351,
+      "sha256": "4736e53419f923a71577f6264f22a364c53192fb6ca18f15d5af163cc9fcffc0"
+    },
+    {
+      "path": "figures/npu_task_gap_vit.png",
+      "bytes": 368016,
+      "sha256": "301f3b3b00be6c47c9ce4ae2ed04b107130eb7946b0ae3653358e1a84751294d"
+    },
+    {
+      "path": "figures/timeline_vit_b4_pe2.png",
+      "bytes": 280897,
+      "sha256": "e5a4503e37d51d317a10cc06ec929170ff8734e3c34d724d098df289746ff49a"
+    },
+    {
+      "path": "profile_summary.csv",
+      "bytes": 5691,
+      "sha256": "93392c3737247e6123f67353d8490eca394c50a2e2cdad0a3e6fdba79589c6d7"
+    },
+    {
+      "path": "profile_summary.json",
+      "bytes": 12066,
+      "sha256": "d4a93fe2658018941ec1ca63b583a75d8678d42ee638cda75a697dfc9be1f86b"
+    }
+  ]
+}

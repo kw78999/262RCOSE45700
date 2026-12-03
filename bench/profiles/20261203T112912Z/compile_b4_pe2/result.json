@@ -1,0 +1,134 @@
+{
+  "model": "vit",
+  "pe": 2,
+  "batch": 4,
+  "mode": "compile",
+  "condition": "compile_b4_pe2",
+  "status": "ok",
+  "started_utc": "2026-12-03T11:58:36.008158+00:00",
+  "first_calls": 1,
+  "warmup": 10,
+  "profiled_calls": 5,
+  "profile_trials": 1,
+  "profile_level": "trace",
+  "script_sha256": "e035115c9d56d2c7b87d2ea326d9165f876100c6d96071310036c5859e6424f5",
+  "performance_number": false,
+  "phase": "end",
+  "cache_existed_at_entry": false,
+  "fusion": {
+    "num_fusion": 2,
+    "num_pe_per_cluster": 2,
+    "num_chips": 1,
+    "num_clusters_per_chip": 1
+  },
+  "torch_version": "2.10.0+cpu",
+  "torchvision_version": "0.25.0+cpu",
+  "torch_threads": 22,
+  "torch_interop_threads": 64,
+  "automatic_dynamic_shapes": false,
+  "cache_path": "/root/262RCOSE45700-msi/bench/results/vit_profile_report_20261203T112912Z/profiles/compile_b4_pe2/cache",
+  "effective": {
+    "cpu_fallback": false,
+    "backend_eager_fallback": false,
+    "suppress_errors": false,
+    "compiler_config": "CompilerConfig { implicit_type_casting: true, implicit_type_casting_all_activation: false, allow_external_operators: false, enable_tactic_pruning: true, tactic_hint: Default, reshape_remover_ignores_slice_concat: true, max_num_unique_shapes: None, tactic_sorting_policy: Random, normalize_sine_cosine_operator_domain: true, cast_64bit_types: true, allow_out_of_place_scatter: true, progress_mode: Silence, padding_policy_small: None, local_population_threshold: None, tensor_unit_bridge_threshold_in_page: None, allow_reduce_by_ve_cluster_chip_reduce: None, allow_reduce_by_ve_cluster_chip_reduce_base_population: None, use_attention_kernel: false, expected_total_beam_states: None, scheduler_beam_search: None, use_dma_bridges_only: None, hierarchical_tactic_population: None, extra_config: {} }"
+  },
+  "input_meta": {
+    "model": "torchvision.models.vit_b_16",
+    "weights": "ViT_B_16_Weights.IMAGENET1K_V1",
+    "mha_fastpath": false,
+    "source": "/root/262RCOSE45700-kjm/ViT/vit_scaling/runs/20261118T081725Z-a6c274/inputs/b4_bf16.pt",
+    "tensor_sha256": "e943285ad3e9668d6e3a6466aae88f6e2697109336cbfe4aed83cae62579b7f7",
+    "unique_image_count": 4,
+    "input_ids": [
+      "01_cat",
+      "02_coffee",
+      "03_astronaut",
+      "04_rocket"
+    ],
+    "dtype": "torch.bfloat16",
+    "shape": [
+      4,
+      3,
+      224,
+      224
+    ]
+  },
+  "first_call_s": 445.673821574077,
+  "profiled_ms": [
+    6.319202,
+    6.20319,
+    6.189609,
+    6.17792,
+    6.197089
+  ],
+  "trace": "/root/262RCOSE45700-msi/bench/results/vit_profile_report_20261203T112912Z/profiles/compile_b4_pe2/trace.json",
+  "output_check": {
+    "shape": [
+      4,
+      1000
+    ],
+    "nan_count": 0,
+    "inf_count": 0,
+    "top1": [
+      285,
+      967,
+      450,
+      540
+    ]
+  },
+  "output_sha256": "f7be7e3efcc674e11d548adce679ae3917ddcfbf7f4f9a6684cbb020dc26d033",
+  "trace_sha256": "01128e2c61f0130d3f7fc675d88f0577f8fe242631fcb516007df33c68c12b1a",
+  "trace_coverage": {
+    "captured_forwards": 5,
+    "host_windows": 5,
+    "task_covered_windows": 4,
+    "complete": false
+  },
+  "per_call": [
+    {
+      "label": "repeat_1",
+      "npu_ops": 2,
+      "npu_busy_ms": 5.704432000000001,
+      "span_ms": 5.711629000000001,
+      "gap_ms": 0.007197000000000564,
+      "host_ms": 6.310251
+    },
+    {
+      "label": "repeat_2",
+      "npu_ops": 2,
+      "npu_busy_ms": 5.704688000000002,
+      "span_ms": 5.711858,
+      "gap_ms": 0.007169999999998566,
+      "host_ms": 6.20698
+    },
+    {
+      "label": "repeat_3",
+      "npu_ops": 2,
+      "npu_busy_ms": 5.704785,
+      "span_ms": 5.7119909999999985,
+      "gap_ms": 0.007205999999998269,
+      "host_ms": 6.192658999999996
+    },
+    {
+      "label": "repeat_4",
+      "npu_ops": 2,
+      "npu_busy_ms": 5.704432000000004,
+      "span_ms": 5.711593000000001,
+      "gap_ms": 0.00716099999999642,
+      "host_ms": 6.1810699999999965
+    }
+  ],
+  "summary": {
+    "cond": "compile_b4_pe2",
+    "calls": 4,
+    "npu_ops": 2,
+    "npu_busy_ms": 5.704584250000002,
+    "span_ms": 5.71176775,
+    "gap_ms": 0.007183499999998233,
+    "gap_ratio": 0.0012576666829631218,
+    "host_ms": 6.222739999999998,
+    "npu_share": 0.9167318978456441
+  },
+  "ended_utc": "2026-12-03T12:06:06.162637+00:00"
+}
