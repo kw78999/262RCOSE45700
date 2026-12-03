@@ -1,0 +1,25 @@
+{
+  "run_id": "20261202T131442Z-676230",
+  "model": "resnet",
+  "device": "furiosa:0",
+  "warmup": 10,
+  "repeats": 500,
+  "pes": [
+    1,
+    2,
+    4
+  ],
+  "batches": [
+    1,
+    4
+  ],
+  "modes": [
+    "eager",
+    "compile"
+  ],
+  "trials": 3,
+  "bert_posid_int32": true,
+  "created_utc": "2026-12-02T13:14:42.386658+00:00",
+  "protocol": "warmup10_repeat500_fresh_process_fresh_cache_3trials",
+  "representative": "median_over_trials_of_trial_median"
+}
