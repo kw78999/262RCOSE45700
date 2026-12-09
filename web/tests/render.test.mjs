@@ -43,3 +43,14 @@ test('LLM entry table keeps every generation column',async()=>{
   for(const l of ['입력 tokens','처리량 Median tokens/s','Prefill Median ms','Decode Median ms/token','실제 생성 tokens','Decode 재컴파일'])
     assert.ok(labels.includes(l),l);
 });
+const annotation=html=>html.match(/<div class="annotation">(.*?)<\/div>/)?.[1]??'';
+test('design notes drop LLM-only premises for encoder experiments on every page',async()=>{
+  for(const page of ['experiments','entry','dashboard','detail','recommend']){
+    const note=annotation(await openPage(page,'encoder-classify',{annotations:true}));
+    assert.ok(note.includes('화면 설계 주석'),page);
+    assert.ok(!/KV cache|입력 길이|구간별/.test(note),`${page}: ${note}`);
+  }
+});
+test('design notes keep the KV cache premise for LLM experiments',async()=>{
+  assert.ok(annotation(await openPage('experiments','llm-generate',{annotations:true})).includes('고정 KV cache 전제'));
+});
