@@ -45,4 +45,5 @@ export function recommend(experiment,{batch,input,count}) {
   return {kind:'ready',mode,reason,pair:matched,breakEven:b,totalE,totalC,count:n,
     scope:matched.Compile.costScope,tie,unverified:[matched.Eager,matched.Compile].some(r=>r.validation==='미실시')};
 }
-export function fmt(v,digits=1){return v===null||v===undefined||(typeof v==='string'&&!v.trim())?'—':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:digits});}
+// Without explicit digits, keep ~3 significant digits so small latencies stay readable (2.04, 18.5, 88.2).
+export function fmt(v,digits){if(v===null||v===undefined||(typeof v==='string'&&!v.trim()))return '—';const n=Number(v);const d=digits??(n===0||!Number.isFinite(n)?0:Math.min(3,Math.max(0,2-Math.floor(Math.log10(Math.abs(n))))));return n.toLocaleString('ko-KR',{maximumFractionDigits:d});}

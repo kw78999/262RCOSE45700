@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {emptyRow,makeExperiment,emptyDatabase,demoDatabase} from '../public/src/data.js';
-import {workloadOf,inScope,pairs,value,speedup,breakEven,recommend} from '../public/src/analysis.js';
+import {workloadOf,inScope,pairs,value,speedup,breakEven,recommend,fmt} from '../public/src/analysis.js';
 import {validateRows,importRows,toCSV,validateDatabase} from '../public/src/validation.js';
 import {validateChanges} from '../netlify/lib/service.mjs';
 import {comparisonChart} from '../public/src/charts.js';
@@ -69,6 +69,19 @@ test('encoder CSV import round trip stays valid',()=>{
   assert.equal(imported[0].output,'');
   assert.equal(validateRows(imported,'encoder-classify').errors.length,0);
   assert.equal(inScope(imported[0],'encoder-classify'),true);
+});
+test('fmt keeps ~3 significant digits by default and respects explicit digits',()=>{
+  assert.equal(fmt(2.035),'2.04');
+  assert.equal(fmt(18.471),'18.5');
+  assert.equal(fmt(88.24),'88.2');
+  assert.equal(fmt(491.46),'491');
+  assert.equal(fmt(142980.7),'142,981');
+  assert.equal(fmt(0.123),'0.123');
+  assert.equal(fmt(0),'0');
+  assert.equal(fmt(''),'—');
+  assert.equal(fmt(2.035,0),'2'); // explicit digits unchanged
+  assert.equal(fmt(101.637,1),'101.6');
+  assert.equal(fmt(6194.7,3),'6,194.7');
 });
 test('comparison chart draws encoder bars with a data-driven axis',()=>{
   const ps=pairs([encRow(),bertCompile(),
