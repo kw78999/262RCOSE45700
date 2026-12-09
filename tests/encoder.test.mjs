@@ -96,6 +96,21 @@ test('comparison chart draws encoder bars with a data-driven axis',()=>{
   const tp=comparisonChart(ps,'throughput','samples/s','bar','encoder-classify');
   assert.equal((tp.match(/<rect /g)||[]).length-1,4);
 });
+test('encoder chart with a single input size labels the axis by batch only',()=>{
+  const ps=pairs([encRow(),bertCompile(),
+    encRow('Eager',{batch:64,latency:88.24,min:88.11,max:88.38}),
+    bertCompile({batch:64,latency:74.23,min:74.1,max:74.26})],'encoder-classify');
+  const svg=comparisonChart(ps,'latency','ms','bar','encoder-classify');
+  assert.ok(svg.includes('배치 1')&&svg.includes('배치 64'),'batch labels are the primary ticks');
+  assert.ok(!/>128</.test(svg),'the single input size is not repeated under every bar');
+  assert.ok(svg.includes('배치 크기'),'aria label describes the batch axis');
+  const mixed=pairs([encRow(),bertCompile(),
+    encRow('Eager',{input:256,latency:30,min:29,max:31}),
+    bertCompile({input:256,latency:4,min:3.9,max:4.1})],'encoder-classify');
+  const svg2=comparisonChart(mixed,'latency','ms','bar','encoder-classify');
+  assert.ok(/>128</.test(svg2)&&/>256</.test(svg2),'multiple input sizes keep the input axis');
+  assert.ok(svg2.includes('입력 토큰 수'));
+});
 test('comparison chart still draws LLM demo bars (regression)',()=>{
   const e=demoDatabase().experiments[0];
   const ps=pairs(e.rows.filter(r=>inScope(r))).filter(p=>p.batch===1);
