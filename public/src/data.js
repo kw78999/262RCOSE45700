@@ -2,8 +2,9 @@ export const schemaVersion = 2;
 export const OUTPUT_TOKENS = 256;
 export const BATCHES = [1, 4, 8, 16];
 export const INPUT_LENGTHS = [128, 512, 1024, 2048];
+export const WORKLOADS = ['llm-generate','encoder-classify'];
 export const envFields = [
-  ['model','모델 식별자'], ['npu','NPU 환경'], ['sdk','Furiosa SDK 버전'],
+  ['model','모델 식별자'], ['workload','워크로드 타입'], ['npu','NPU 환경'], ['sdk','Furiosa SDK 버전'],
   ['software','PyTorch · 관련 소프트웨어'], ['precision','정밀도 · 양자화'],
   ['cachePolicy','고정 크기 KV cache 사용'], ['cache','KV cache 용량 · 상세 설정'],
   ['compile','컴파일 범위 · 설정'], ['warmup','워밍업 조건'],
@@ -34,7 +35,7 @@ export function emptyRow(mode='Eager') {
 export function emptyDatabase() {return {schemaVersion,experiments:[],presets:{model:[],npu:['FuriosaAI RNGD'],sdk:[]}};}
 export function makeExperiment() {
   return {id:uid(),title:'새 실험',purpose:'',environment:{
-    ...Object.fromEntries(envFields.map(([key])=>[key,''])),npu:'FuriosaAI RNGD',
+    ...Object.fromEntries(envFields.map(([key])=>[key,''])),npu:'FuriosaAI RNGD',workload:'llm-generate',
     precision:'BF16',cachePolicy:'fixed',cache:'고정 크기 KV cache · 용량 및 지원 여부 파일럿 확인',
     warmup:'Warmup 3회 · 본 측정 10회',
     initialState:'Cold 컴파일을 새로 수행. Eager 준비 시간과 Compile 빌드 비용을 추론과 분리.'
