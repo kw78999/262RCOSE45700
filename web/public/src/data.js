@@ -28,6 +28,11 @@ export const fields = [
   ['status','실행 상태','enum',['성공','실패']],
   ['validation','출력 검증','enum',['통과','실패','미실시']], ['note','오류 · 메모','text']
 ];
+// Entry-table columns per workload. CSV import/export keeps using the full `fields` list.
+const encoderHidden = ['prefill','decode','actualOutput'];
+const encoderLabels = {input:'입력 크기',throughput:'처리량 Median samples/s',recompiles:'재컴파일'};
+export const fieldsFor = w => w!=='encoder-classify' ? fields :
+  fields.filter(([key])=>!encoderHidden.includes(key)).map(([key,label,...rest])=>[key,encoderLabels[key]??label,...rest]);
 export const uid = () => crypto.randomUUID();
 export function emptyRow(mode='Eager') {
   return {...Object.fromEntries(fields.map(([key])=>[key,''])), mode, output:OUTPUT_TOKENS,
