@@ -4,8 +4,6 @@
 
 CNN과 Transformer를 대상으로 반복 추론 지연시간, 초기 실행 비용, 배치 크기 및 PE(Processing Element) 구성에 따른 성능 변화를 측정합니다. 실행 경로와 CPU fallback을 확인하고, 프로파일링을 통해 성능 차이가 발생하는 구간을 분석합니다.
 
-이 README는 **2026년 12월 4일 기준** 메인 브랜치에 포함된 실험을 요약합니다.
-
 [ResNet 실험](Resnet/Phase_2/REPORT.md) · [BERT 실험](BERT/RESULTS.md) · [ViT 실험](ViT/vit_scaling/runs/20261118T081725Z-a6c274/report.md) · [공통 벤치마크](bench/README.md)
 
 ## 연구 질문
