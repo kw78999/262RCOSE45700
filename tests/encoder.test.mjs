@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyRow,makeExperiment,emptyDatabase} from '../public/src/data.js';
+import {emptyRow,makeExperiment,emptyDatabase,demoDatabase} from '../public/src/data.js';
 import {workloadOf,inScope,pairs,value,speedup,breakEven,recommend} from '../public/src/analysis.js';
 import {validateRows,importRows,toCSV,validateDatabase} from '../public/src/validation.js';
 import {validateChanges} from '../netlify/lib/service.mjs';
+import {comparisonChart} from '../public/src/charts.js';
 
 // Encoder rows carry no generated tokens: output stays blank.
 const encRow=(mode='Eager',o={})=>({...emptyRow(mode),output:'',input:128,batch:1,repeats:500,
@@ -68,6 +69,26 @@ test('encoder CSV import round trip stays valid',()=>{
   assert.equal(imported[0].output,'');
   assert.equal(validateRows(imported,'encoder-classify').errors.length,0);
   assert.equal(inScope(imported[0],'encoder-classify'),true);
+});
+test('comparison chart draws encoder bars with a data-driven axis',()=>{
+  const ps=pairs([encRow(),bertCompile(),
+    encRow('Eager',{batch:64,latency:88.24,min:88.11,max:88.38,setup:157400}),
+    bertCompile({batch:64,latency:74.23,min:74.1,max:74.26,setup:448610})],'encoder-classify');
+  const svg=comparisonChart(ps,'latency','ms','bar','encoder-classify');
+  const bars=(svg.match(/<rect /g)||[]).length-1; // minus the hatch-pattern rect
+  assert.equal(bars,4); // 2 conditions × Eager/Compile
+  assert.ok(svg.includes('18.5')&&svg.includes('88.2'),'value labels show measured latencies');
+  assert.match(svg,/101[.,]6/); // axis max tracks the data (88.38 × 1.15), not the 1.15 fallback
+  assert.ok(!svg.includes('NaN'));
+  const tp=comparisonChart(ps,'throughput','samples/s','bar','encoder-classify');
+  assert.equal((tp.match(/<rect /g)||[]).length-1,4);
+});
+test('comparison chart still draws LLM demo bars (regression)',()=>{
+  const e=demoDatabase().experiments[0];
+  const ps=pairs(e.rows.filter(r=>inScope(r))).filter(p=>p.batch===1);
+  const svg=comparisonChart(ps,'latency','ms','bar');
+  assert.equal((svg.match(/<rect /g)||[]).length-1,ps.length*2);
+  assert.ok(!svg.includes('NaN'));
 });
 test('backups accept encoder experiments and reject unknown workload values',()=>{
   const d=emptyDatabase(),e=encoderExperiment();
