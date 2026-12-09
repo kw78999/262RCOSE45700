@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyRow,makeExperiment,emptyDatabase,demoDatabase} from '../public/src/data.js';
+import {emptyRow,makeExperiment,emptyDatabase,demoDatabase,hiddenEnvKeys,envFields} from '../public/src/data.js';
 import {workloadOf,inScope,pairs,value,speedup,breakEven,recommend,fmt} from '../public/src/analysis.js';
 import {validateRows,importRows,toCSV,validateDatabase} from '../public/src/validation.js';
 import {validateChanges} from '../netlify/lib/service.mjs';
@@ -102,6 +102,13 @@ test('comparison chart still draws LLM demo bars (regression)',()=>{
   const svg=comparisonChart(ps,'latency','ms','bar');
   assert.equal((svg.match(/<rect /g)||[]).length-1,ps.length*2);
   assert.ok(!svg.includes('NaN'));
+});
+test('KV cache environment fields are hidden only for encoder workloads',()=>{
+  assert.deepEqual(hiddenEnvKeys('encoder-classify'),['cachePolicy','cache']);
+  assert.deepEqual(hiddenEnvKeys('llm-generate'),[]); // LLM edit form keeps every field
+  assert.deepEqual(hiddenEnvKeys(undefined),[]);
+  const keys=envFields.map(([k])=>k);
+  for(const k of hiddenEnvKeys('encoder-classify'))assert.ok(keys.includes(k),`${k} exists in envFields`);
 });
 test('backups accept encoder experiments and reject unknown workload values',()=>{
   const d=emptyDatabase(),e=encoderExperiment();

@@ -3,6 +3,8 @@ export const OUTPUT_TOKENS = 256;
 export const BATCHES = [1, 4, 8, 16];
 export const INPUT_LENGTHS = [128, 512, 1024, 2048];
 export const WORKLOADS = ['llm-generate','encoder-classify'];
+// Environment fields that do not apply to a workload and stay hidden in the edit form.
+export const hiddenEnvKeys = w => w==='encoder-classify' ? ['cachePolicy','cache'] : [];
 export const envFields = [
   ['model','모델 식별자'], ['workload','워크로드 타입'], ['npu','NPU 환경'], ['sdk','Furiosa SDK 버전'],
   ['software','PyTorch · 관련 소프트웨어'], ['precision','정밀도 · 양자화'],
