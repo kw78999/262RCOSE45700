@@ -1,0 +1,12 @@
+{
+  "summary_conditions": 12,
+  "captured_forwards_per_condition": 5,
+  "task_covered_windows": "3 to 5; see summary",
+  "raw_trace_files_available": 0,
+  "output_tensors_available": false,
+  "result_json_available": [
+    "compile_b4_pe2/result.json"
+  ],
+  "historical_paths_in_result_json": true,
+  "comparison_summary": "comparison_summary.csv"
+}

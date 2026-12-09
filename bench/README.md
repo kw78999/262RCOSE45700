@@ -1,5 +1,7 @@
 # bench — 세 모델 공통 벤치마크 파이프라인
 
+> ViT 결과: [2026-12-03 공통 벤치마크](results/vit_full_20261203T063016Z) · [프로파일링](profiles/20261203T112912Z/README.md).
+
 BERT/vitstyle 파이프라인(`bert_run.py`/`bert_worker.py`/`common.py`/`bert_analyze.py`)을
 모델 독립적으로 일반화한 것. 팀원 기존 코드(`262RCOSE45700-kjm/ViT`, `/root/Resnet`)는
 읽기 전용으로만 참조하며 수정하지 않는다.
@@ -24,10 +26,10 @@ BERT/vitstyle 파이프라인(`bert_run.py`/`bert_worker.py`/`common.py`/`bert_a
 | 모델 | 입력 | shape / dtype | 비고 |
 |---|---|---|---|
 | bert | 자작 문장 16개 중 앞 B개 (vitstyle `bert_model.SENTENCES`) | ids int32 [B,128], 마스크 BF16 [B,1,128,128] (CPU 생성) | seq_len 128, `padding='max_length'`, truncation. `--bert-posid-int32`(기본 켬): int64 posid는 fusion 2 eager 컴파일 실패 |
-| vit (예시) | 실이미지 4장 (cat/coffee/astronaut/rocket), B>4는 반복 | BF16 [B,3,224,224] | ViT 11-18 런의 `inputs/b{N}_bf16.pt`를 sha256 검증 후 로드 (`image_inputs.py`) |
+| vit | 실이미지 4장 (cat/coffee/astronaut/rocket), B>4는 반복 | BF16 [B,3,224,224] | ViT 11-18 런의 `inputs/b{N}_bf16.pt`를 sha256 검증 후 로드 (`image_inputs.py`) |
 | resnet (예시) | 위와 동일한 실이미지 | BF16 [B,3,224,224] | 기존 /root/Resnet은 randn+bn-folded 변형이라 직접 비교 불가 |
 
-vit/resnet 플러그인은 인터페이스 예시이며 NPU에서 아직 검증 전이다. 사용 전 스모크 1회 필수.
+ViT 플러그인은 2026-12-03 공통 36 job에 사용한 버전이며 MHA fastpath를 비활성화하고 top1을 기록한다. 모델별 검증 범위와 실행 변형은 각 결과 보고서를 참고한다.
 
 ## 플러그인 추가 방법
 
@@ -113,6 +115,25 @@ trace는 Chrome trace JSON이라 변환 없이 https://ui.perfetto.dev 나 chrom
 바로 열 수 있다. NPU 실행은 `npu<i>pe<j>::Task::<라벨>` 이벤트로 기록된다.
 
 ## 결과 구조
+
+배포용 요약은 `bench/results/<model>_full_<UTC>/`에 두며, BERT·ResNet·ViT 모두 아래 형식을 사용한다.
+
+```text
+bench/results/vit_full_20261203T063016Z/
+  config.json
+  condition_summary.csv
+  trial_summary.csv
+  figures/
+bench/profiles/20261203T112912Z/
+  config.json
+  profile_summary.csv / profile_summary.json
+  figures/
+```
+
+ViT 요약의 일부 통계는 원시값이 없어 빈칸이다. 정식 성능과 프로파일 요약은 분리 보관한다.
+상세 [보고서](reports/vit_20261203/report.md)와 Notion ZIP은 `bench/reports/vit_20261203/`에,
+코드·입력 사본·출처·검증 기록은 `bench/.archives/vit_20261203_support/`에 보관한다.
+다음은 새 실험 실행 시 생성되는 전체 원시 run 구조이며, 배포용 요약 폴더와 구분한다.
 
 ```
 bench/runs/<UTC>-<id>/
