@@ -1,0 +1,5 @@
+﻿mode,input,output,batch,repeats,latency,min,max,throughput,setup,costScope,cacheState,statistic,recompiles,status,validation,note
+"Compile","224","","1","500","1.999","1.932","2.198","500.34","495630.1","버킷별","cold","Median","","성공","미실시","ResNet-50 PE4 · 웜업10·반복500×3trial · 대표값=trial 중앙값의 중앙값 · Min/Max=전체 trial 합산 · 초기 비용 C=첫 호출(컴파일 포함) trial 중앙값 · 출력 검증=shape/NaN/라벨 sanity 체크"
+"Eager","224","","1","500","17.158","16.619","145.068","58.28","461508.5","버킷별","해당 없음","Median","","성공","미실시","ResNet-50 PE4 · 웜업10·반복500×3trial · 대표값=trial 중앙값의 중앙값 · Min/Max=전체 trial 합산 · 초기 비용 C=첫 호출(컴파일 포함) trial 중앙값 · 출력 검증=shape/NaN/라벨 sanity 체크"
+"Compile","224","","4","500","2.411","2.341","2.459","1659.29","890589.9","버킷별","cold","Median","","성공","미실시","ResNet-50 PE4 · 웜업10·반복500×3trial · 대표값=trial 중앙값의 중앙값 · Min/Max=전체 trial 합산 · 초기 비용 C=첫 호출(컴파일 포함) trial 중앙값 · 출력 검증=shape/NaN/라벨 sanity 체크"
+"Eager","224","","4","500","17.752","17.076","151.527","225.32","488088.9","버킷별","해당 없음","Median","","성공","미실시","ResNet-50 PE4 · 웜업10·반복500×3trial · 대표값=trial 중앙값의 중앙값 · Min/Max=전체 trial 합산 · 초기 비용 C=첫 호출(컴파일 포함) trial 중앙값 · 출력 검증=shape/NaN/라벨 sanity 체크"
